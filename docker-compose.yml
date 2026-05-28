@@ -1,0 +1,32 @@
+services:
+  enterprise-vpn-proxy:
+    build: .
+    container_name: enterprise-vpn-proxy
+    # We must run with privileged capabilities for the VPN tunnel (tun device)
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - "/dev/net/tun:/dev/net/tun"
+    # Expose the proxy port to the host machine
+    ports:
+      - "8000:8000"
+    environment:
+      # TODO: Change this to your exact Stanford VPN gateway address
+      - VPN_SERVER=vpn.enterprise.com
+      # TODO: Change this to your Stanford username
+      - VPN_USER=your_username
+      # Optional: Set your password and MFA choice to skip the interactive prompts
+      # - VPN_PASSWORD=your_password
+      # - VPN_MFA=1  # 1 for Push, 2 for Call, 3 for Text, or a Duo code
+      # Set the authentication group to avoid interactive prompt
+      # Options: CardinalKey|CardinalKey-Full|Stanford|Stanford-Full|Test-CardinalKey|Test-CardinalKey-Full
+      - VPN_GROUP=Stanford
+      # We load your .env file so SECURE_GPT is available to the proxy
+    env_file:
+      - .env
+    volumes:
+      # Mount the current directory so the container has access to claude_proxy.py
+      - ./:/app/workspace
+    # We must run interactively to allow entering password/MFA push for OpenConnect
+    stdin_open: true
+    tty: true
